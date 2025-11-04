@@ -1,85 +1,24 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
-using System;
-using System.Collections.ObjectModel;
-using System.IO;
-using System.Linq;
+using GameLauncher.ViewModels;
 
-namespace GameLauncher;
-
-public partial class MainWindow : Window
+namespace GameLauncher
 {
-    private readonly ObservableCollection<Game> _games;
-    private readonly ObservableCollection<Game> _filteredGames;
-
-    public MainWindow()
+    public partial class MainWindow : Window
     {
-        InitializeComponent();
-
-        _games = new ObservableCollection<Game>
+        public MainWindow()
         {
-            new Game { Name = "Game 1", ImagePath = "Assets/game1.png" },
-            new Game { Name = "Game 2", ImagePath = "Assets/game2.png" },
-            new Game { Name = "Game 3", ImagePath = "Assets/game3.png" },
-        };
-
-        _filteredGames = new ObservableCollection<Game>(_games);
-
-        var gameItemsControl = this.FindControl<ItemsControl>("GameItemsControl");
-        if (gameItemsControl != null)
-        {
-            gameItemsControl.ItemsSource = _filteredGames;
+            InitializeComponent();
+            DataContext = new MainWindowViewModel();
         }
-    }
 
-    public async void AddGameButton_Click(object? sender, RoutedEventArgs e)
-    {
-        var topLevel = TopLevel.GetTopLevel(this);
-
-        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        protected override void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
         {
-            Title = "Select Game Executable",
-            AllowMultiple = false,
-            FileTypeFilter = new[]
+            base.OnAttachedToVisualTree(e);
+            var addButton = this.FindControl<Button>("AddGameButton");
+            if (addButton != null && DataContext is MainWindowViewModel vm)
             {
-                new FilePickerFileType("Executable Files") { Patterns = new[] { "*.exe", "*.sh" } },
-                new FilePickerFileType("All Files") { Patterns = new[] { "*" } }
-            }
-        });
-
-        if (files.Count >= 1)
-        {
-            var newGame = new Game
-            {
-                Name = Path.GetFileNameWithoutExtension(files[0].Path.AbsolutePath),
-                ImagePath = "Assets/default_game_icon.png" // Placeholder for a default icon
-            };
-            _games.Add(newGame);
-            SearchTextBox_TextChanged(this.FindControl<TextBox>("SearchTextBox"), null);
-        }
-    }
-
-    public void SearchTextBox_TextChanged(object? sender, TextChangedEventArgs? e)
-    {
-        var searchTextBox = (TextBox)sender!;
-        var searchText = searchTextBox.Text;
-
-        _filteredGames.Clear();
-
-        if (string.IsNullOrWhiteSpace(searchText))
-        {
-            foreach (var game in _games)
-            {
-                _filteredGames.Add(game);
-            }
-        }
-        else
-        {
-            var filtered = _games.Where(g => g.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase));
-            foreach (var game in filtered)
-            {
-                _filteredGames.Add(game);
+                addButton.Command = vm.AddGameCommand;
+                addButton.CommandParameter = TopLevel.GetTopLevel(this);
             }
         }
     }

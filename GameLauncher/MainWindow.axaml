@@ -3,26 +3,34 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="using:GameLauncher"
+        xmlns:vm="using:GameLauncher.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="GameLauncher.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
         Title="GameLauncher">
+
+    <Design.DataContext>
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
     <DockPanel>
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="5" Margin="5">
-            <Button Name="AddGameButton" Content="Add Game" Click="AddGameButton_Click"/>
-            <TextBox Name="SearchTextBox" Watermark="Search..." Width="200" TextChanged="SearchTextBox_TextChanged"/>
+            <Button Name="AddGameButton" Content="Add Game" Command="{Binding AddGameCommand}"/>
+            <TextBox Watermark="Search..." Width="200" Text="{Binding SearchText, Mode=TwoWay}"/>
         </StackPanel>
         <ScrollViewer>
-            <ItemsControl x:Name="GameItemsControl">
+            <ItemsControl ItemsSource="{Binding FilteredGames}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
                         <WrapPanel/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="local:Game">
+                    <DataTemplate x:DataType="local:GameViewModel">
                         <StackPanel Margin="5">
                             <Image Width="150" Height="200" Source="{Binding ImagePath}"/>
                             <TextBlock Text="{Binding Name}" HorizontalAlignment="Center"/>
+                            <Button Content="Launch" Command="{Binding LaunchGameCommand}"/>
                         </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
