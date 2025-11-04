@@ -1,0 +1,8 @@
+# C# and .NET
+bin/
+obj/
+*.nuget.*
+project.assets.json
+dotnet-install.sh
+publish/
+publish/win
